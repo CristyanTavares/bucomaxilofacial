@@ -14,7 +14,7 @@
     },
     complete: {
       name: 'Coleção Completa — Atlas Vol. 1 + 3 Guias Complementares',
-      price: 58.9,
+      price: 57.9,
       checkoutUrl: '#checkout-completo' // Cole aqui o link de checkout da Coleção Completa
     }
   };
