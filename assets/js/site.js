@@ -412,7 +412,7 @@
 (() => {
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href^="https://pay.wiapy.com"]');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!a || a.id === 'cta-basic' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     const base = a.getAttribute('href').split('#')[0];
     const search = window.location.search;
