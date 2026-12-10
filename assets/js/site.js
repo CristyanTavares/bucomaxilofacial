@@ -6,16 +6,21 @@
    */
   const OFFER_CONFIG = {
     currency: 'BRL',
-    metaPixelId: '', // Ex: '1633258031675738' (deixe vazio se não usar)
+    metaPixelId: '1176988328057082', // Ex: '1633258031675738' (deixe vazio se não usar)
     basic: {
       name: 'Edição Essencial — Atlas Visual CTBMF Vol. 1',
       price: 37.9,
-      checkoutUrl: '#checkout-essencial' // Cole aqui o link de checkout do plano Essencial
+      checkoutUrl: 'https://pay.wiapy.com/6b19c6d138c8935de4370f9c'
+    },
+    upgrade: {
+      name: 'Coleção Completa (oferta no pop-up) — Atlas Vol. 1 + 3 Guias',
+      price: 47.9,
+      checkoutUrl: 'https://pay.wiapy.com/ssPF3iqPM0'
     },
     complete: {
       name: 'Coleção Completa — Atlas Vol. 1 + 3 Guias Complementares',
       price: 57.9,
-      checkoutUrl: '#checkout-completo' // Cole aqui o link de checkout da Coleção Completa
+      checkoutUrl: 'https://pay.wiapy.com/s0oYVoin523'
     }
   };
 
@@ -350,13 +355,13 @@
 
   if (priceBasicEl) priceBasicEl.innerHTML = `<small>R$</small>${OFFER_CONFIG.basic.price.toFixed(2).replace('.', ',')}`;
   if (priceCompleteEl) priceCompleteEl.innerHTML = `<small>R$</small>${OFFER_CONFIG.complete.price.toFixed(2).replace('.', ',')}`;
-  if (upgradeDiffEl) upgradeDiffEl.textContent = formatBRL(OFFER_CONFIG.complete.price - OFFER_CONFIG.basic.price);
-  if (upgradeTotalEl) upgradeTotalEl.textContent = formatBRL(OFFER_CONFIG.complete.price);
+  if (upgradeDiffEl) upgradeDiffEl.textContent = formatBRL(OFFER_CONFIG.upgrade.price - OFFER_CONFIG.basic.price);
+  if (upgradeTotalEl) upgradeTotalEl.textContent = formatBRL(OFFER_CONFIG.upgrade.price);
   if (completeCta) completeCta.href = OFFER_CONFIG.complete.checkoutUrl;
   if (basicCta) basicCta.href = OFFER_CONFIG.basic.checkoutUrl;
   if (upgradeAcceptBtn) {
-    upgradeAcceptBtn.href = OFFER_CONFIG.complete.checkoutUrl;
-    upgradeAcceptBtn.textContent = `Sim, quero a Coleção Completa por ${formatBRL(OFFER_CONFIG.complete.price)} →`;
+    upgradeAcceptBtn.href = OFFER_CONFIG.upgrade.checkoutUrl;
+    upgradeAcceptBtn.textContent = `Sim, quero a Coleção Completa por ${formatBRL(OFFER_CONFIG.upgrade.price)} →`;
   }
   if (upgradeDeclineBtn) {
     upgradeDeclineBtn.href = OFFER_CONFIG.basic.checkoutUrl;
@@ -383,7 +388,7 @@
   }
   if (upgradeAcceptBtn) {
     upgradeAcceptBtn.addEventListener('click', () => {
-      trackPixel('InitiateCheckout', 'complete');
+      trackPixel('InitiateCheckout', 'upgrade');
       upgradeDialog?.close();
     });
   }
@@ -400,5 +405,19 @@
       if (e.target === d) d.close();
     });
     d.addEventListener('close', () => document.body.classList.remove('modal-open'));
+  });
+})();
+
+/* Redirecionamentos de checkout: window.location.href + repasse dos parâmetros da URL */
+(() => {
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="https://pay.wiapy.com"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    const base = a.getAttribute('href').split('#')[0];
+    const search = window.location.search;
+    let dest = base;
+    if (search) dest += (base.includes('?') ? '&' : '?') + search.slice(1);
+    setTimeout(() => { window.location.href = dest; }, 150);
   });
 })();
