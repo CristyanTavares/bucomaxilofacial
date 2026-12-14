@@ -1,35 +1,53 @@
 (() => {
   'use strict';
 
-  // Use somente o checkout do Volume 2. O acesso ao Volume 1 é independente.
-  const checkoutUrl = '';
+  // Use checkouts próprios do Volume 2, mesmo que os preços coincidam com os do Volume 1.
+  const checkoutUrls = {
+    regular: '', // Volume 2 por R$ 47,90
+    special: ''  // Volume 2 por R$ 37,90
+  };
   const accessUrl = ''; // Opcional. Sem URL, mostra as instruções de acesso por e-mail.
 
   const purchase = document.getElementById('purchase');
+  const checkoutUrl = checkoutUrls[purchase.dataset.offer];
   if (accessUrl) {
     document.querySelectorAll('[data-access]').forEach(link => { link.href = accessUrl; });
   }
 
-  if (checkoutUrl) {
-    const checkout = new URL(checkoutUrl);
-    // A URL de retorno da compra anterior pode conter dados pessoais ou do pagamento.
+  // Só os parâmetros da campanha acompanham a navegação após a compra.
+  function campaignUrl(destination) {
+    const url = new URL(destination, document.baseURI);
     for (const [key, value] of new URLSearchParams(location.search)) {
-      if (/^utm_(source|medium|campaign|content|term|id)$/i.test(key) && !checkout.searchParams.has(key)) {
-        checkout.searchParams.set(key, value);
+      if (/^utm_(source|medium|campaign|content|term|id)$/i.test(key) && !url.searchParams.has(key)) {
+        url.searchParams.set(key, value);
       }
     }
-    purchase.href = checkout.href;
+    return url.href;
+  }
+  if (checkoutUrl) purchase.href = campaignUrl(checkoutUrl);
+  const nextOffer = document.getElementById('continue');
+  if (nextOffer) {
+    nextOffer.href = campaignUrl(location.protocol === 'file:' ? nextOffer.href : 'continuar/');
   }
 
   const zoom = document.getElementById('zoom');
   const cover = document.getElementById('cover');
   if (typeof cover.showModal !== 'function') return;
 
-  zoom.addEventListener('click', event => {
-    event.preventDefault();
-    cover.showModal();
+  document.querySelectorAll('#zoom, [data-page]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      const image = cover.querySelector('img');
+      image.src = link.href;
+      image.alt = link.querySelector('img').alt;
+      cover.setAttribute('aria-label', image.alt);
+      cover.showModal();
+    });
   });
   cover.addEventListener('click', () => cover.close());
+
+  const reader = document.getElementById('reader');
+  if (!reader) return;
 
   const pages = [
     { number: 2, label: 'Sumário', cover: 'Atlas Visual de CTBMF, Volume 2', title: 'Sumário dos 10 módulos' },
@@ -37,7 +55,6 @@
     { number: 87, label: 'Módulo 04', cover: 'Complexo zigomaticomaxilar e arco zigomático', title: 'Anatomia do tetrápode zigomático' },
     { number: 158, label: 'Módulo 07', cover: 'Patologia cirúrgica maior', title: 'Tumores odontogênicos e estadiamento por imagem' }
   ];
-  const reader = document.getElementById('reader');
   const frame = reader.querySelector('.theater');
   const sample = document.getElementById('sample');
   const moduleCover = document.getElementById('module-cover');
