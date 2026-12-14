@@ -9,14 +9,27 @@
   const accessUrl = ''; // Opcional. Sem URL, mostra as instruções de acesso por e-mail.
 
   const purchase = document.getElementById('purchase');
-  const checkoutUrl = checkoutUrls[purchase.dataset.offer];
+  const checkoutUrl = purchase ? checkoutUrls[purchase.dataset.offer] : '';
   if (accessUrl) {
     document.querySelectorAll('[data-access]').forEach(link => { link.href = accessUrl; });
   }
 
+  // Garante o diretório real da página mesmo em URLs sem barra final (ex.: /volume-2).
+  function currentDirUrl() {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    if (/\.html?$/i.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/[^/]+$/, '');
+    } else if (!url.pathname.endsWith('/')) {
+      url.pathname += '/';
+    }
+    return url.href;
+  }
+
   // Só os parâmetros da campanha acompanham a navegação após a compra.
-  function campaignUrl(destination) {
-    const url = new URL(destination, document.baseURI);
+  function campaignUrl(destination, base = document.baseURI) {
+    const url = new URL(destination, base);
     for (const [key, value] of new URLSearchParams(location.search)) {
       if (/^utm_(source|medium|campaign|content|term|id)$/i.test(key) && !url.searchParams.has(key)) {
         url.searchParams.set(key, value);
@@ -24,10 +37,11 @@
     }
     return url.href;
   }
-  if (checkoutUrl) purchase.href = campaignUrl(checkoutUrl);
+  if (purchase && checkoutUrl) purchase.href = campaignUrl(checkoutUrl);
   const nextOffer = document.getElementById('continue');
   if (nextOffer) {
-    nextOffer.href = campaignUrl(location.protocol === 'file:' ? nextOffer.href : 'continuar/');
+    const target = location.protocol === 'file:' ? 'continuar/index.html' : 'continuar/';
+    nextOffer.href = campaignUrl(target, currentDirUrl());
   }
 
   const zoom = document.getElementById('zoom');
