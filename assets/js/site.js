@@ -2,11 +2,10 @@
   'use strict';
 
   /**
-   * CONFIGURAÇÃO CENTRAL DA OFERTA (edite links de checkout, preços e Pixel aqui)
+   * CONFIGURAÇÃO CENTRAL DA OFERTA (edite links de checkout e preços aqui)
    */
   const OFFER_CONFIG = {
     currency: 'BRL',
-    metaPixelId: '1176988328057082', // Ex: '1633258031675738' (deixe vazio se não usar)
     basic: {
       name: 'Edição Essencial — Atlas Visual CTBMF Vol. 1',
       price: 37.9,
@@ -326,21 +325,15 @@
   });
 
   /* ========================================================================
-     CHECKOUT, PIXEL & MODAL DE UPGRADE (ESSENCIAL -> COLEÇÃO COMPLETA)
+     CHECKOUT E MODAL DE UPGRADE (ESSENCIAL -> COLEÇÃO COMPLETA)
      ======================================================================== */
-  function trackPixel(eventName, planKey) {
-    if (!OFFER_CONFIG.metaPixelId || !window.fbq) return;
-    try {
-      const plan = OFFER_CONFIG[planKey];
-      window.fbq('trackSingle', OFFER_CONFIG.metaPixelId, eventName, plan ? {
-        currency: OFFER_CONFIG.currency,
-        value: plan.price,
-        content_name: plan.name,
-        content_ids: [`ctbmf-atlas-${planKey}`],
-        content_type: 'product',
-        num_items: 1
-      } : undefined);
-    } catch {}
+  function configureCheckout(link, key) {
+    if (!link) return;
+    const plan = OFFER_CONFIG[key];
+    link.href = plan.checkoutUrl;
+    link.dataset.checkoutId = 'ctbmf-atlas-' + key;
+    link.dataset.checkoutName = plan.name;
+    link.dataset.checkoutValue = String(plan.price);
   }
 
   // Sincroniza links e valores de preço a partir de OFFER_CONFIG
@@ -357,14 +350,14 @@
   if (priceCompleteEl) priceCompleteEl.innerHTML = `<small>R$</small>${OFFER_CONFIG.complete.price.toFixed(2).replace('.', ',')}`;
   if (upgradeDiffEl) upgradeDiffEl.textContent = formatBRL(OFFER_CONFIG.upgrade.price - OFFER_CONFIG.basic.price);
   if (upgradeTotalEl) upgradeTotalEl.textContent = formatBRL(OFFER_CONFIG.upgrade.price);
-  if (completeCta) completeCta.href = OFFER_CONFIG.complete.checkoutUrl;
-  if (basicCta) basicCta.href = OFFER_CONFIG.basic.checkoutUrl;
+  configureCheckout(completeCta, 'complete');
+  configureCheckout(basicCta, 'basic');
+  configureCheckout(upgradeAcceptBtn, 'upgrade');
+  configureCheckout(upgradeDeclineBtn, 'basic');
   if (upgradeAcceptBtn) {
-    upgradeAcceptBtn.href = OFFER_CONFIG.upgrade.checkoutUrl;
     upgradeAcceptBtn.textContent = `Sim, quero a Coleção Completa por ${formatBRL(OFFER_CONFIG.upgrade.price)} →`;
   }
   if (upgradeDeclineBtn) {
-    upgradeDeclineBtn.href = OFFER_CONFIG.basic.checkoutUrl;
     upgradeDeclineBtn.textContent = `Prefiro levar apenas o Atlas por ${formatBRL(OFFER_CONFIG.basic.price)}`;
   }
 
@@ -383,21 +376,9 @@
   if (closeUpgrade && upgradeDialog) {
     closeUpgrade.onclick = () => upgradeDialog.close();
   }
-  if (completeCta) {
-    completeCta.addEventListener('click', () => trackPixel('InitiateCheckout', 'complete'));
-  }
-  if (upgradeAcceptBtn) {
-    upgradeAcceptBtn.addEventListener('click', () => {
-      trackPixel('InitiateCheckout', 'upgrade');
-      upgradeDialog?.close();
-    });
-  }
-  if (upgradeDeclineBtn) {
-    upgradeDeclineBtn.addEventListener('click', () => {
-      trackPixel('InitiateCheckout', 'basic');
-      upgradeDialog?.close();
-    });
-  }
+  [upgradeAcceptBtn, upgradeDeclineBtn].forEach(link => {
+    link?.addEventListener('click', () => upgradeDialog?.close());
+  });
 
   [modal, upgradeDialog].forEach(d => {
     if (!d) return;
@@ -405,19 +386,5 @@
       if (e.target === d) d.close();
     });
     d.addEventListener('close', () => document.body.classList.remove('modal-open'));
-  });
-})();
-
-/* Redirecionamentos de checkout: window.location.href + repasse dos parâmetros da URL */
-(() => {
-  document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('a[href^="https://pay.wiapy.com"]');
-    if (!a || a.id === 'cta-basic' || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    const base = a.getAttribute('href').split('#')[0];
-    const search = window.location.search;
-    let dest = base;
-    if (search) dest += (base.includes('?') ? '&' : '?') + search.slice(1);
-    setTimeout(() => { window.location.href = dest; }, 150);
   });
 })();

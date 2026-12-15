@@ -3,7 +3,6 @@
 
   const accessUrl = ''; // Opcional. Sem URL, mostra as instruções de acesso por e-mail.
 
-  const purchase = document.getElementById('purchase');
   if (accessUrl) {
     document.querySelectorAll('[data-access]').forEach(link => { link.href = accessUrl; });
   }
@@ -21,21 +20,10 @@
     return url.href;
   }
 
-  // Só os parâmetros da campanha acompanham a navegação após a compra.
-  function campaignUrl(destination, base = document.baseURI) {
-    const url = new URL(destination, base);
-    for (const [key, value] of new URLSearchParams(location.search)) {
-      if (/^utm_(source|medium|campaign|content|term|id)$/i.test(key) && !url.searchParams.has(key)) {
-        url.searchParams.set(key, value);
-      }
-    }
-    return url.href;
-  }
-  if (purchase) purchase.href = campaignUrl(purchase.href);
   const nextOffer = document.getElementById('continue');
   if (nextOffer) {
     const target = location.protocol === 'file:' ? 'continuar/index.html' : 'continuar/';
-    nextOffer.href = campaignUrl(target, currentDirUrl());
+    nextOffer.href = new URL(target, currentDirUrl()).href;
   }
 
   const zoom = document.getElementById('zoom');
