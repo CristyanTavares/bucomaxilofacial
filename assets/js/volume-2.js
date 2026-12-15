@@ -1,15 +1,9 @@
 (() => {
   'use strict';
 
-  // Use checkouts próprios do Volume 2, mesmo que os preços coincidam com os do Volume 1.
-  const checkoutUrls = {
-    regular: '', // Volume 2 por R$ 47,90
-    special: ''  // Volume 2 por R$ 37,90
-  };
   const accessUrl = ''; // Opcional. Sem URL, mostra as instruções de acesso por e-mail.
 
   const purchase = document.getElementById('purchase');
-  const checkoutUrl = purchase ? checkoutUrls[purchase.dataset.offer] : '';
   if (accessUrl) {
     document.querySelectorAll('[data-access]').forEach(link => { link.href = accessUrl; });
   }
@@ -37,7 +31,7 @@
     }
     return url.href;
   }
-  if (purchase && checkoutUrl) purchase.href = campaignUrl(checkoutUrl);
+  if (purchase) purchase.href = campaignUrl(purchase.href);
   const nextOffer = document.getElementById('continue');
   if (nextOffer) {
     const target = location.protocol === 'file:' ? 'continuar/index.html' : 'continuar/';
