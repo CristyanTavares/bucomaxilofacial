@@ -215,7 +215,26 @@ main {
   color: var(--text);
 }
 .trilogy .text-link:hover { color: var(--gold); text-decoration-color: currentColor; }
-.wiapy-funnel { width: 100%; margin-top: 24px; }
+.trilogy-price-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 22px 0 0;
+  font-size: 15px;
+  text-align: center;
+  color: var(--text);
+}
+.trilogy-price-note s { opacity: .68; white-space: nowrap; }
+.trilogy-price-note strong {
+  color: var(--gold);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 760;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+.wiapy-funnel { width: 100%; margin-top: 14px; }
 .wiapy-funnel #wiapy_upsell { width: 100%; }
 
 .trilogy-visual {
