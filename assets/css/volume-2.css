@@ -187,6 +187,8 @@ h1 em {
   color: var(--text);
 }
 .text-link:hover { color: var(--gold); text-decoration-color: currentColor; }
+.wiapy-funnel { width: 100%; margin-top: 22px; }
+.wiapy-funnel #wiapy_upsell { width: 100%; }
 
 .product {
   grid-area: photo;

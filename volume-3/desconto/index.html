@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="../../assets/css/volume-3.css">
   <link rel="stylesheet" href="../../assets/css/desconto-v3.css">
   <link rel="icon" type="image/svg+xml" href="../../assets/brand/simbolo.svg?v=ctbmf-2">
-  <script defer src="../../assets/js/ctbmf-tracking.js?v=2"></script>
+  <script defer src="../../assets/js/ctbmf-tracking.js?v=3"></script>
+  <script src="https://wiapy.com/sell/1.0.0/sell.min.js"></script>
   <script src="https://cdn.utmify.com.br/scripts/utms/latest.js"
           data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
   <script defer src="../../assets/js/volume-3.js"></script>
@@ -59,7 +60,7 @@
         <div class="eyebrow">Atlas Visual <span></span> Volume 3</div>
         <h1 id="title">Foi o preço <em>que pesou?</em></h1>
         <p class="lead">Se hoje o seu foco ainda não está em ortognática, ATM ou reconstrução, siga com o seu material no seu ritmo. <strong>O Volume 3 pode esperar.</strong></p>
-        <p class="lead"><strong>Já planeja casos complexos?</strong> No nosso site oficial, o Volume 3 é vendido separadamente por <strong>R$&nbsp;68,90</strong>. Como você já garantiu os volumes anteriores, pode levar o Volume 3 completo por um valor menor.</p>
+        <p class="lead"><strong>Já planeja casos complexos?</strong> Como você já garantiu os volumes anteriores, pode levar o Volume 3 completo por um valor menor exclusivo desta página.</p>
       </div>
 
       <figure class="pages" aria-label="Prévia do Volume 3">
@@ -88,18 +89,44 @@
       </figure>
 
       <div class="details">
-        <div class="offer-price">
-          <strong>R$ 37,90</strong>
-          <span>Você economiza <b>R$ 31,00</b> em relação ao preço avulso.</span>
+        <div class="wiapy-funnel">
+          <div id="wiapy_upsell"></div>
+          <script>
+          (function () {
+            function withSearch(target) {
+              try {
+                var base = new URL(window.location.href);
+                base.search = '';
+                base.hash = '';
+                if (!/\.html?$/i.test(base.pathname) && !base.pathname.endsWith('/')) base.pathname += '/';
+                var dest = new URL(target, base.href);
+                var incoming = new URLSearchParams(window.location.search);
+                incoming.forEach(function (v, k) {
+                  if (!dest.searchParams.has(k)) dest.searchParams.append(k, v);
+                });
+                return dest.href;
+              } catch (e) {
+                return target + (window.location.search || '');
+              }
+            }
+            if (typeof initWiapyUpsell === 'function') {
+              initWiapyUpsell({
+                linkUrl: withSearch("https://pay.wiapy.com/checkout/undefined"),
+                linkText: "SIM, EU ACEITO ESSA OFERTA",
+                styles: {
+                  backgroundColor: "#00d769",
+                  hoverBackgroundColor: "#00b85a",
+                  fontSize: "17px",
+                  borderRadius: "10px"
+                },
+                refusalLinkUrl: withSearch("../../obrigado/"),
+                refusalLinkText: "Recusar esta oferta",
+                refusalLinkColor: "#ccc6bc"
+              });
+            }
+          })();
+          </script>
         </div>
-        <!-- Trocar href e valor quando criar o downsell do Volume 3 na Wiapy -->
-        <a class="ctbmf_cta" id="purchase" data-offer="special"
-           data-checkout-id="ctbmf-atlas-vol3-special" data-checkout-value="37.90"
-           data-checkout-name="Atlas Visual CTBMF — Volume 3" href="https://pay.wiapy.com/Nls0cqdyLp">
-          <span>Quero incluir o Volume 3</span>
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-        <a class="text-link" href="#acesso" data-access>Não, obrigado. Vou ficar com o material que já garanti</a>
       </div>
     </section>
   </main>

@@ -215,6 +215,8 @@ main {
   color: var(--text);
 }
 .trilogy .text-link:hover { color: var(--gold); text-decoration-color: currentColor; }
+.wiapy-funnel { width: 100%; margin-top: 24px; }
+.wiapy-funnel #wiapy_upsell { width: 100%; }
 
 .trilogy-visual {
   grid-area: visual;

@@ -86,6 +86,7 @@
     const rawHref = link.getAttribute('href') || '';
     if (!rawHref || rawHref.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return true;
     if (link.id === 'zoom' || link.hasAttribute('data-page') || link.classList.contains('preview')) return true;
+    if (link.closest('#wiapy_upsell')) return true;
     return false;
   }
 

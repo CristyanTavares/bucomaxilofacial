@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="../assets/css/volume-3.css">
   <link rel="stylesheet" href="../assets/css/atlas-reader-v3.css">
   <link rel="icon" type="image/svg+xml" href="../assets/brand/simbolo.svg?v=ctbmf-2">
-  <script defer src="../assets/js/ctbmf-tracking.js?v=2"></script>
+  <script defer src="../assets/js/ctbmf-tracking.js?v=3"></script>
+  <script src="https://wiapy.com/sell/1.0.0/sell.min.js"></script>
   <script src="https://cdn.utmify.com.br/scripts/utms/latest.js"
           data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
   <script defer src="../assets/js/atlas-motion.js"></script>
@@ -99,14 +100,44 @@
           <p>Não precisa se adiantar. Aproveite o material que você já escolheu no seu ritmo e volte ao Volume 3 quando começar a planejar ortognática, ATM ou reconstrução.</p>
         </aside>
 
-        <!-- Trocar href e valor quando criar o checkout do Volume 3 na Wiapy -->
-        <a class="ctbmf_cta" id="purchase" data-offer="regular"
-           data-checkout-id="ctbmf-atlas-vol3-regular" data-checkout-value="47.90"
-           data-checkout-name="Atlas Visual CTBMF — Volume 3" href="https://pay.wiapy.com/6b20a9bc8e5ac86a66a1aea0">
-          <span>Quero o Volume 3 por <strong>R$ 47,90</strong></span>
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-        <a class="text-link" id="continue" data-next="desconto" href="/bucomaxilo/volume-3/desconto/">Agora não, quero continuar</a>
+        <div class="wiapy-funnel">
+          <div id="wiapy_upsell"></div>
+          <script>
+          (function () {
+            function withSearch(target) {
+              try {
+                var base = new URL(window.location.href);
+                base.search = '';
+                base.hash = '';
+                if (!/\.html?$/i.test(base.pathname) && !base.pathname.endsWith('/')) base.pathname += '/';
+                var dest = new URL(target, base.href);
+                var incoming = new URLSearchParams(window.location.search);
+                incoming.forEach(function (v, k) {
+                  if (!dest.searchParams.has(k)) dest.searchParams.append(k, v);
+                });
+                return dest.href;
+              } catch (e) {
+                return target + (window.location.search || '');
+              }
+            }
+            if (typeof initWiapyUpsell === 'function') {
+              initWiapyUpsell({
+                linkUrl: withSearch("https://pay.wiapy.com/checkout/undefined"),
+                linkText: "SIM, EU ACEITO ESSA OFERTA",
+                styles: {
+                  backgroundColor: "#00d769",
+                  hoverBackgroundColor: "#00b85a",
+                  fontSize: "17px",
+                  borderRadius: "10px"
+                },
+                refusalLinkUrl: withSearch("desconto/"),
+                refusalLinkText: "Recusar esta oferta",
+                refusalLinkColor: "#ccc6bc"
+              });
+            }
+          })();
+          </script>
+        </div>
       </div>
     </section>
   </main>
