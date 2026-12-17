@@ -23,7 +23,9 @@
   if (nextOffer) {
     const slug = nextOffer.dataset.next || 'desconto';
     const target = location.protocol === 'file:' ? `${slug}/index.html` : `${slug}/`;
-    nextOffer.href = new URL(target, currentDirUrl()).href;
+    const nextUrl = new URL(target, currentDirUrl());
+    nextUrl.search = window.location.search;
+    nextOffer.href = nextUrl.href;
   }
 
   const zoom = document.getElementById('zoom');

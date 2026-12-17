@@ -1,57 +1,60 @@
-// Atribuição comum às páginas de CTBMF. Nenhum evento de compra é gerado aqui.
+// Atribuição comum às páginas de CTBMF (PT-BR). Nenhum evento de compra é gerado aqui.
 (() => {
   'use strict';
 
   const pixelId = '1176988328057082';
   const storageKey = 'odontolibrary.ctbmf.campaign.v1';
   const ttl = 6 * 60 * 60 * 1000;
-  const allowed = /^(utm_(source|medium|campaign|content|term|id|source_platform|creative_format|marketing_tactic)|utmify_id|fbclid|gclid|gbraid|wbraid|ttclid|msclkid|src|sck|xcod)$/i;
+  const initialSearch = window.location.search;
 
-  function campaignOnly(params) {
-    const result = new URLSearchParams();
-    for (const [raw, value] of params) {
-      const key = raw.toLowerCase();
-      if (allowed.test(key) && value.trim() && !result.has(key)) result.set(key, value);
-    }
-    return result;
-  }
-
-  // A URL atual prevalece. Uma nova campanha nunca herda o clique da anterior.
-  function campaignForPage() {
-    const incoming = campaignOnly(new URLSearchParams(location.search));
+  function loadStoredParams() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-      const valid = saved && saved.expires > Date.now() && typeof saved.query === 'string';
-      if (valid && document.getElementById('purchase')) {
-        const previous = campaignOnly(new URLSearchParams(saved.query));
-        if (!incoming.size) return previous;
-        const conflict = [...incoming].some(([key, value]) => previous.has(key) && previous.get(key) !== value);
-        if (!conflict) {
-          for (const [key, value] of previous) if (!incoming.has(key)) incoming.set(key, value);
-        }
-      }
-      if (incoming.size) {
-        sessionStorage.setItem(storageKey, JSON.stringify({ query: incoming.toString(), expires: Date.now() + ttl }));
-      } else {
-        sessionStorage.removeItem(storageKey);
+      if (saved && saved.expires > Date.now() && typeof saved.query === 'string') {
+        return new URLSearchParams(saved.query);
       }
     } catch { /* Navegação privada ou armazenamento indisponível. */ }
-    return incoming;
+    return new URLSearchParams();
   }
 
-  const campaign = campaignForPage();
-  const isCheckout = url => url.origin === 'https://pay.wiapy.com';
-
-  function applyCampaign(link) {
-    const url = new URL(link.href);
-    if (!isCheckout(url) && !(link.id === 'continue' && url.origin === location.origin)) return;
-    const params = campaignOnly(url.searchParams);
-    for (const [key, value] of campaign) params.set(key, value);
-    // Não copiar dados pessoais, tokens de acesso nem identificadores de pedidos.
-    url.search = params.toString();
-    if (link.href !== url.href) link.href = url.href;
-    return url;
+  function currentParams() {
+    const raw = window.location.search || initialSearch;
+    const incoming = new URLSearchParams(raw);
+    const saved = loadStoredParams();
+    if (incoming.toString()) {
+      for (const [key, value] of saved) {
+        if (!incoming.has(key)) incoming.append(key, value);
+      }
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({ query: incoming.toString(), expires: Date.now() + ttl }));
+      } catch {}
+      return incoming;
+    }
+    return saved;
   }
+
+  // Anexa todos os parâmetros de window.location.search (e sessão) ao destino sem duplicar parâmetros fixos.
+  function mergeSearchParams(targetHref) {
+    try {
+      const url = new URL(targetHref, window.location.href);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      const incoming = currentParams();
+      if (incoming.toString()) {
+        const existingKeys = new Set(url.searchParams.keys());
+        for (const [key, value] of incoming) {
+          if (!existingKeys.has(key)) url.searchParams.append(key, value);
+        }
+      }
+      return url;
+    } catch {
+      return null;
+    }
+  }
+
+  window.ctbmfWithSearch = targetHref => {
+    const merged = mergeSearchParams(targetHref);
+    return merged ? merged.href : targetHref + (window.location.search || initialSearch || '');
+  };
 
   function initPixel() {
     if (!window.fbq) {
@@ -76,11 +79,29 @@
 
   try { initPixel(); } catch { /* O checkout funciona mesmo com o Pixel bloqueado. */ }
 
-  const selector = 'a[href^="https://pay.wiapy.com/"], a#continue';
-  function updateLinks() {
-    document.querySelectorAll(selector).forEach(applyCampaign);
+  const isCheckout = url => url && url.origin === 'https://pay.wiapy.com';
+
+  function shouldSkipLink(link) {
+    if (!link) return true;
+    const rawHref = link.getAttribute('href') || '';
+    if (!rawHref || rawHref.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return true;
+    if (link.id === 'zoom' || link.hasAttribute('data-page') || link.classList.contains('preview')) return true;
+    return false;
   }
-  // A UTMify e as páginas podem preparar os links em momentos diferentes.
+
+  function applySearchToLink(link) {
+    if (shouldSkipLink(link)) return null;
+    const url = mergeSearchParams(link.href);
+    if (!url) return null;
+    if (link.href !== url.href) link.href = url.href;
+    return url;
+  }
+
+  function updateLinks() {
+    currentParams();
+    document.querySelectorAll('a[href]').forEach(applySearchToLink);
+  }
+
   document.addEventListener('DOMContentLoaded', updateLinks, { once: true });
   window.addEventListener('pageshow', updateLinks);
   const utmify = document.querySelector('script[src*="cdn.utmify.com.br/scripts/utms/"]');
@@ -88,28 +109,41 @@
 
   let navigating = false;
   window.addEventListener('pageshow', () => { navigating = false; });
+
   document.addEventListener('click', event => {
-    const link = event.target.closest?.(selector);
+    const link = event.target.closest?.('a[href]');
     if (!link || event.defaultPrevented || event.button !== 0) return;
-    const url = applyCampaign(link);
-    if (!url || !isCheckout(url) || !link.dataset.checkoutValue) return;
+    if (shouldSkipLink(link)) return;
+    const url = applySearchToLink(link);
+    if (!url) return;
+
     const normalClick = !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !link.target;
+    const checkout = isCheckout(url) && !!link.dataset.checkoutValue;
+
+    if (checkout) {
+      try {
+        window.fbq?.('trackSingle', pixelId, 'InitiateCheckout', {
+          content_ids: [link.dataset.checkoutId],
+          content_name: link.dataset.checkoutName,
+          content_type: 'product',
+          currency: 'BRL',
+          value: Number(link.dataset.checkoutValue),
+          num_items: 1
+        });
+      } catch { /* Nunca bloquear o redirecionamento por uma falha de medição. */ }
+    }
+
     if (normalClick) {
       event.preventDefault();
       if (navigating) return;
       navigating = true;
-      setTimeout(() => { location.assign(url.href); }, 150);
+      const delay = checkout ? 150 : 0;
+      if (delay) {
+        setTimeout(() => { window.location.href = url.href; }, delay);
+      } else {
+        window.location.href = url.href;
+      }
       setTimeout(() => { navigating = false; }, 1500);
     }
-    try {
-      window.fbq?.('trackSingle', pixelId, 'InitiateCheckout', {
-        content_ids: [link.dataset.checkoutId],
-        content_name: link.dataset.checkoutName,
-        content_type: 'product',
-        currency: 'BRL',
-        value: Number(link.dataset.checkoutValue),
-        num_items: 1
-      });
-    } catch { /* Nunca bloquear o redirecionamento por uma falha de medição. */ }
   });
 })();
