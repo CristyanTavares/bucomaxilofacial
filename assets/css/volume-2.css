@@ -254,23 +254,49 @@ footer li {
 footer li + li { border-left: 1px solid var(--rule); }
 footer .icon { color: var(--gold); width: 20px; height: 20px; }
 
-/* Acesso ao primeiro volume e aviso exibido até o cadastro do novo checkout. */
+/* Acesso ao primeiro volume e agradecimento com convite ao acervo pela logo centralizada. */
 .message {
   display: none;
   width: min(560px, calc(100% - 40px));
-  padding-block: 64px;
+  padding-block: clamp(24px, 4vh, 48px);
   margin-inline: auto;
   text-align: center;
   outline: none;
 }
 .message:target { display: block; }
 .message:target ~ .thanks, .message:target ~ .edition, body:has(.message:target) footer,
-body:has(#acesso:target) .access-link { display: none; }
-.message .icon { color: var(--gold); width: 44px; height: 44px; }
+body:has(#acesso:target) header, body:has(#acesso:target) .access-link { display: none; }
+.message .icon { color: var(--gold); width: 38px; height: 38px; margin: 0 auto 12px; display: block; }
 .message .eyebrow { justify-content: center; }
-.message h1 { font-size: clamp(38px, 5vw, 54px); line-height: 1.1; }
-.message p { font-size: 17px; color: var(--text); }
+.message h1 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.08; margin: 0 0 14px; }
+.message p { font-size: clamp(15px, 1.25vw, 16.5px); color: var(--text); line-height: 1.54; margin: 0; }
 .message .ctbmf_cta { margin: 10px 0; }
+.message .library-mark {
+  margin-top: clamp(22px, 3.6vh, 34px);
+  padding-top: clamp(20px, 3.2vh, 30px);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.message .library-mark p {
+  max-width: 440px;
+  font-size: clamp(14px, 1.15vw, 15.5px);
+  text-wrap: balance;
+}
+.message .brand-center {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform .22s ease, background .22s ease;
+}
+.message .brand-center:hover { transform: translateY(-2px); background: rgba(233, 191, 133, .07); }
+.message .brand-center img { display: block; width: clamp(200px, 28vw, 268px); height: auto; }
+.message .brand-domain { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 
 /* Leitor de amostras */
 body:has(dialog[open]) { overflow: hidden; }
