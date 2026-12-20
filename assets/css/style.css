@@ -1736,3 +1736,26 @@ p { line-height: 1.65; }
   .ctbmf_workflow { grid-template-columns: 1fr; }
   .ctbmf_ebookControls button span { display: none; }
 }
+
+/* Contraste da recusa da Wiapy sobre as páginas escuras de pós-compra. */
+.wiapy-offer { max-width: 400px; margin-inline: auto; }
+.wiapy-offer > a {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: #000;
+  background: var(--paper, #fff);
+  text-align: center;
+  font-size: 14px;
+}
+.wiapy-offer > a.wiapy-accept {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  background: #00d769;
+}
+.wiapy-offer > a.wiapy-accept:hover { background: #00b85a; }

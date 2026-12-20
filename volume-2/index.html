@@ -106,42 +106,11 @@
         </div>
 
         <div class="wiapy-funnel">
-          <div id="wiapy_upsell"></div>
-          <script>
-          (function () {
-            function withSearch(target) {
-              try {
-                var base = new URL(window.location.href);
-                base.search = '';
-                base.hash = '';
-                if (!/\.html?$/i.test(base.pathname) && !base.pathname.endsWith('/')) base.pathname += '/';
-                var dest = new URL(target, base.href);
-                var incoming = new URLSearchParams(window.location.search);
-                incoming.forEach(function (v, k) {
-                  if (!dest.searchParams.has(k)) dest.searchParams.append(k, v);
-                });
-                return dest.href;
-              } catch (e) {
-                return target + (window.location.search || '');
-              }
-            }
-            if (typeof initWiapyUpsell === 'function') {
-              initWiapyUpsell({
-                linkUrl: withSearch("https://pay.wiapy.com/checkout/6b2350b450e37c9b1c0a9084"),
-                linkText: "SIM, EU ACEITO ESSA OFERTA",
-                styles: {
-                  backgroundColor: "#00d769",
-                  hoverBackgroundColor: "#00b85a",
-                  fontSize: "17px",
-                  borderRadius: "10px"
-                },
-                refusalLinkUrl: withSearch("continuar/"),
-                refusalLinkText: "Recusar esta oferta",
-                refusalLinkColor: "#dfd1c8"
-              });
-            }
-          })();
-          </script>
+          <div id="wiapy_upsell" class="wiapy-offer">
+            <a class="wiapy-accept" href="https://pay.wiapy.com/checkout/6b2350b450e37c9b1c0a9084">SIM, EU ACEITO ESSA OFERTA</a>
+            <a href="https://ctbmf.vercel.app/volume-2/continuar">Recusar esta oferta</a>
+          </div>
+          <script src="../assets/js/wiapy-offer.js"></script>
         </div>
       </div>
     </section>
